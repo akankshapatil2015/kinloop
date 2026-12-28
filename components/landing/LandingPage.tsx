@@ -1,4 +1,7 @@
+'use client';
+
 import { ArrowRight, CalendarCheck, MapPin, Users } from 'lucide-react';
+import { useEffect, useRef } from 'react';
 import Logo from '@/components/brand/Logo';
 import { site } from '@/lib/site';
 
@@ -15,7 +18,19 @@ const features = [
   ['Stay in the loop', 'Never miss the group chat.'],
 ];
 
-export default function LandingPage({ onStart }: { onStart: () => void }) {
+export default function LandingPage({
+  onStart,
+  focusHeading = false,
+}: {
+  onStart: () => void;
+  /** True when returning from another screen, so keyboard users land on the heading. */
+  focusHeading?: boolean;
+}) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (focusHeading) heading.current?.focus();
+  }, [focusHeading]);
+
   return (
     <section className='page landing-page flex items-center'>
       <div className='landing-hero grid w-full items-center gap-10 rounded-[32px] p-6 sm:p-10 lg:grid-cols-[1.05fr_.95fr] lg:p-12'>
@@ -27,7 +42,7 @@ export default function LandingPage({ onStart }: { onStart: () => void }) {
             <Users size={14} className='text-mint-300' aria-hidden />
             For adults 18+
           </div>
-          <h1 className='text-5xl font-extrabold leading-[1.02] tracking-[-.045em] sm:text-7xl'>
+          <h1 ref={heading} tabIndex={-1} className='text-5xl outline-none font-extrabold leading-[1.02] tracking-[-.045em] sm:text-7xl'>
             Find your people.
             <span className='gradient-text block'>Make the plan.</span>
           </h1>
@@ -36,6 +51,7 @@ export default function LandingPage({ onStart }: { onStart: () => void }) {
             people nearby: game nights, run clubs, gigs and dinners.
           </p>
           <button
+            type='button'
             onClick={onStart}
             className='primary-btn mt-8 flex max-w-sm items-center justify-center gap-2'
           >
