@@ -23,7 +23,7 @@ export default function Select({
         {children}
       </select>
       {error && (
-        <p role='alert' className='text-sm text-[#ff6a7d]'>
+        <p role='alert' className='text-sm text-danger'>
           {error}
         </p>
       )}

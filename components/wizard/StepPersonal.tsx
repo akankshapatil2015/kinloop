@@ -62,7 +62,7 @@ export default function StepPersonal({ data, onContinue }: Props) {
     <form onSubmit={handleSubmit(submitForm)} className='step-enter space-y-6'>
       {/* Header */}
       <div>
-        <div className='mb-3 text-xs font-bold uppercase tracking-[.2em] text-pink-300'>
+        <div className='mb-3 text-xs font-bold uppercase tracking-[.2em] text-brand-300'>
           Tell us about you
         </div>
 
@@ -70,7 +70,7 @@ export default function StepPersonal({ data, onContinue }: Props) {
           Let&apos;s get to know you
         </h2>
 
-        <p className='mt-3 text-sm leading-6 text-[#aaa5b8]'>
+        <p className='mt-3 text-sm leading-6 text-muted'>
           Add a few details so people can get to know the real you.
         </p>
       </div>
@@ -147,7 +147,7 @@ export default function StepPersonal({ data, onContinue }: Props) {
         <div className='mt-2 flex justify-between'>
           <div>
             {errors.bio && (
-              <p role='alert' className='text-sm text-[#ff6a7d]'>
+              <p role='alert' className='text-sm text-danger'>
                 {errors.bio.message}
               </p>
             )}

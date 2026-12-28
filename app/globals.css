@@ -1,15 +1,28 @@
 @import 'tailwindcss';
 
+/* Kinloop brand tokens, available as Tailwind classes (bg-brand-500, text-mint-300…). */
+@theme inline {
+  --font-sans: var(--font-poppins), Arial, sans-serif;
+
+  --color-brand-200: #ffd0c2;
+  --color-brand-300: #ffb199;
+  --color-brand-400: #ff8c69;
+  --color-brand-500: #ff6b4a;
+  --color-sun-400: #ffc15e;
+  --color-mint-300: #7ee8d6;
+  --color-mint-400: #2dd4bf;
+  --color-ink: #1b0d08;
+  --color-muted: #b4adb8;
+  --color-danger: #ff8a8a;
+}
+
 :root {
-  --bg: #08070d;
-  --panel: rgba(20, 18, 30, 0.9);
-  --text: #fffaff;
-  --muted: #aaa5b8;
+  --panel: rgba(22, 17, 24, 0.9);
+  --text: #fffaf7;
   --line: rgba(255, 255, 255, 0.11);
-  --pink: #ff3e8d;
-  --purple: #765cff;
-  --danger: #ff6a7d;
-  --success: #4fe3a4;
+  --brand: #ff6b4a;
+  --sun: #ffc15e;
+  --mint: #2dd4bf;
 }
 * {
   box-sizing: border-box;
@@ -23,7 +36,7 @@ body {
   margin: 0;
   color: var(--text);
   font-family: var(--font-poppins), Arial, sans-serif;
-  background: #0b0910;
+  background: #0c0a0e;
 }
 button,
 input,
@@ -39,7 +52,7 @@ button:disabled {
   opacity: 0.55;
 }
 ::selection {
-  background: rgba(255, 62, 141, 0.35);
+  background: rgba(255, 107, 74, 0.35);
 }
 .app-shell {
   min-height: 100dvh;
@@ -47,9 +60,9 @@ button:disabled {
   overflow: hidden;
   isolation: isolate;
   background:
-    linear-gradient(135deg, rgba(255, 62, 141, 0.08) 0%, transparent 30%),
-    linear-gradient(315deg, rgba(118, 92, 255, 0.1) 0%, transparent 34%),
-    linear-gradient(180deg, #120b16 0%, #0b0910 48%, #0a0910 100%);
+    linear-gradient(135deg, rgba(255, 107, 74, 0.08) 0%, transparent 30%),
+    linear-gradient(315deg, rgba(45, 212, 191, 0.07) 0%, transparent 34%),
+    linear-gradient(180deg, #140d0e 0%, #0c0a0e 48%, #0a0a0d 100%);
 }
 .app-shell:before {
   content: '';
@@ -58,16 +71,8 @@ button:disabled {
   z-index: -2;
   pointer-events: none;
   background:
-    radial-gradient(
-      ellipse 48% 42% at 12% 14%,
-      rgba(255, 62, 141, 0.14),
-      transparent 68%
-    ),
-    radial-gradient(
-      ellipse 46% 40% at 88% 86%,
-      rgba(118, 92, 255, 0.14),
-      transparent 68%
-    );
+    radial-gradient(ellipse 48% 42% at 12% 14%, rgba(255, 107, 74, 0.13), transparent 68%),
+    radial-gradient(ellipse 46% 40% at 88% 86%, rgba(45, 212, 191, 0.1), transparent 68%);
 }
 .app-shell:after {
   content: '';
@@ -86,43 +91,13 @@ button:disabled {
 .landing-page {
   min-height: 100dvh;
 }
-.landing-page:before {
-  content: '';
-  position: absolute;
-  width: 520px;
-  height: 520px;
-  left: -260px;
-  top: 8%;
-  border-radius: 50%;
-  background: #ff3e8d;
-  filter: blur(150px);
-  opacity: 0.055;
-  pointer-events: none;
-}
-.landing-page:after {
-  content: '';
-  position: absolute;
-  width: 500px;
-  height: 500px;
-  right: -250px;
-  bottom: 2%;
-  border-radius: 50%;
-  background: #765cff;
-  filter: blur(150px);
-  opacity: 0.06;
-  pointer-events: none;
-}
 .landing-hero {
   position: relative;
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.075);
   background:
-    linear-gradient(
-      135deg,
-      rgba(255, 255, 255, 0.035),
-      rgba(255, 255, 255, 0.012)
-    ),
-    rgba(14, 12, 21, 0.52);
+    linear-gradient(135deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.012)),
+    rgba(16, 12, 15, 0.52);
   box-shadow:
     0 35px 100px rgba(0, 0, 0, 0.38),
     inset 0 1px 0 rgba(255, 255, 255, 0.035);
@@ -137,9 +112,9 @@ button:disabled {
   top: -190px;
   right: 8%;
   border-radius: 50%;
-  background: #ff3e8d;
+  background: var(--brand);
   filter: blur(120px);
-  opacity: 0.045;
+  opacity: 0.06;
   pointer-events: none;
 }
 .landing-visual {
@@ -147,17 +122,9 @@ button:disabled {
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.08);
   background:
-    radial-gradient(
-      circle at 22% 18%,
-      rgba(255, 62, 141, 0.16),
-      transparent 34%
-    ),
-    radial-gradient(
-      circle at 82% 82%,
-      rgba(118, 92, 255, 0.16),
-      transparent 38%
-    ),
-    rgba(16, 14, 24, 0.72);
+    radial-gradient(circle at 22% 18%, rgba(255, 107, 74, 0.16), transparent 34%),
+    radial-gradient(circle at 82% 82%, rgba(45, 212, 191, 0.12), transparent 38%),
+    rgba(18, 14, 18, 0.72);
   box-shadow:
     0 30px 80px rgba(0, 0, 0, 0.38),
     inset 0 1px 0 rgba(255, 255, 255, 0.04);
@@ -206,7 +173,7 @@ button:disabled {
   backdrop-filter: blur(24px);
 }
 .gradient-text {
-  background: linear-gradient(100deg, #fff, #ff83b7 45%, #a898ff);
+  background: linear-gradient(100deg, #fff, var(--color-brand-300) 40%, var(--sun));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -215,11 +182,11 @@ select {
   color-scheme: dark;
 }
 select option {
-  background: #17141f;
+  background: #1a1418;
   color: #fff;
 }
 select option:checked {
-  background: #2b2034;
+  background: #33221f;
   color: #fff;
 }
 .input-base {
@@ -239,29 +206,30 @@ textarea.input-base {
   resize: vertical;
 }
 .input-base::placeholder {
-  color: #777284;
+  color: #8a838e;
 }
 .input-base:focus {
-  border-color: rgba(255, 62, 141, 0.75);
-  box-shadow: 0 0 0 4px rgba(255, 62, 141, 0.1);
+  border-color: rgba(255, 107, 74, 0.8);
+  box-shadow: 0 0 0 4px rgba(255, 107, 74, 0.12);
 }
 .input-error {
-  border-color: rgba(255, 106, 125, 0.9) !important;
+  border-color: rgba(255, 138, 138, 0.9) !important;
 }
 .primary-btn {
   width: 100%;
   min-height: 54px;
   border: 0;
   border-radius: 16px;
-  color: #fff;
+  /* Dark text: white on coral would fail WCAG contrast. */
+  color: var(--color-ink);
   font-weight: 700;
-  background: linear-gradient(100deg, var(--pink), var(--purple));
-  box-shadow: 0 12px 30px rgba(255, 62, 141, 0.18);
+  background: linear-gradient(100deg, var(--brand), var(--sun));
+  box-shadow: 0 12px 30px rgba(255, 107, 74, 0.2);
   transition: 0.18s;
 }
 .primary-btn:hover:not(:disabled) {
   transform: translateY(-1px);
-  filter: brightness(1.07);
+  filter: brightness(1.06);
 }
 .secondary-btn {
   min-height: 48px;
@@ -283,8 +251,8 @@ textarea.input-base {
   outline: none;
 }
 .otp-input:focus {
-  border-color: rgba(255, 62, 141, 0.75);
-  box-shadow: 0 0 0 4px rgba(255, 62, 141, 0.1);
+  border-color: rgba(255, 107, 74, 0.8);
+  box-shadow: 0 0 0 4px rgba(255, 107, 74, 0.12);
 }
 .step-enter {
   animation: stepIn 0.28s ease both;
@@ -300,114 +268,6 @@ textarea.input-base {
   }
 }
 @media (max-width: 640px) {
-  .landing-page {
-    min-height: 100dvh;
-  }
-  .landing-page:before {
-    content: '';
-    position: absolute;
-    width: 520px;
-    height: 520px;
-    left: -260px;
-    top: 8%;
-    border-radius: 50%;
-    background: #ff3e8d;
-    filter: blur(150px);
-    opacity: 0.055;
-    pointer-events: none;
-  }
-  .landing-page:after {
-    content: '';
-    position: absolute;
-    width: 500px;
-    height: 500px;
-    right: -250px;
-    bottom: 2%;
-    border-radius: 50%;
-    background: #765cff;
-    filter: blur(150px);
-    opacity: 0.06;
-    pointer-events: none;
-  }
-  .landing-hero {
-    position: relative;
-    overflow: hidden;
-    border: 1px solid rgba(255, 255, 255, 0.075);
-    background:
-      linear-gradient(
-        135deg,
-        rgba(255, 255, 255, 0.035),
-        rgba(255, 255, 255, 0.012)
-      ),
-      rgba(14, 12, 21, 0.52);
-    box-shadow:
-      0 35px 100px rgba(0, 0, 0, 0.38),
-      inset 0 1px 0 rgba(255, 255, 255, 0.035);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-  }
-  .landing-hero:before {
-    content: '';
-    position: absolute;
-    width: 360px;
-    height: 360px;
-    top: -190px;
-    right: 8%;
-    border-radius: 50%;
-    background: #ff3e8d;
-    filter: blur(120px);
-    opacity: 0.045;
-    pointer-events: none;
-  }
-  .landing-visual {
-    position: relative;
-    overflow: hidden;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    background:
-      radial-gradient(
-        circle at 22% 18%,
-        rgba(255, 62, 141, 0.16),
-        transparent 34%
-      ),
-      radial-gradient(
-        circle at 82% 82%,
-        rgba(118, 92, 255, 0.16),
-        transparent 38%
-      ),
-      rgba(16, 14, 24, 0.72);
-    box-shadow:
-      0 30px 80px rgba(0, 0, 0, 0.38),
-      inset 0 1px 0 rgba(255, 255, 255, 0.04);
-  }
-  .landing-visual:after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background-image:
-      linear-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255, 255, 255, 0.018) 1px, transparent 1px);
-    background-size: 52px 52px;
-    mask-image: linear-gradient(to bottom, black, transparent 92%);
-  }
-  .landing-chip {
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    background: rgba(255, 255, 255, 0.045);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
-  }
-  .landing-mini-card {
-    border: 1px solid rgba(255, 255, 255, 0.07);
-    background: rgba(255, 255, 255, 0.035);
-    transition:
-      transform 0.2s ease,
-      background 0.2s ease,
-      border-color 0.2s ease;
-  }
-  .landing-mini-card:hover {
-    transform: translateY(-2px);
-    background: rgba(255, 255, 255, 0.055);
-    border-color: rgba(255, 255, 255, 0.12);
-  }
   .page {
     padding: 16px;
   }

@@ -76,13 +76,13 @@ export default function StepOTP({
   return (
     <div className='step-enter space-y-7'>
       <div>
-        <div className='mb-3 text-xs font-bold uppercase tracking-[.2em] text-pink-300'>
+        <div className='mb-3 text-xs font-bold uppercase tracking-[.2em] text-brand-300'>
           Almost there
         </div>
         <h2 className='text-3xl font-extrabold sm:text-4xl'>
           Verify your email.
         </h2>
-        <p className='mt-3 text-sm leading-6 text-[#aaa5b8]'>
+        <p className='mt-3 text-sm leading-6 text-muted'>
           We sent a 6-digit code to{' '}
           <strong className='text-white'>{email}</strong>.
         </p>
@@ -135,13 +135,13 @@ export default function StepOTP({
       </button>
       <div className='text-center'>
         {countdown > 0 ? (
-          <p className='text-sm text-[#8e899d]'>Resend code in {countdown}s</p>
+          <p className='text-sm text-muted'>Resend code in {countdown}s</p>
         ) : (
           <button
             type='button'
             onClick={resend}
             disabled={resending}
-            className='inline-flex items-center gap-2 text-sm font-semibold text-pink-300'
+            className='inline-flex items-center gap-2 text-sm font-semibold text-brand-300'
           >
             {resending ? (
               <>
