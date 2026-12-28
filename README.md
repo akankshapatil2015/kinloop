@@ -2,7 +2,7 @@
 
 Kinloop is a fictional app for meeting people nearby and turning "we should hang out sometime" into real plans. This repository is its multi-step signup: email, a one-time verification code, profile details and location. The brand, logo and copy are original; the plans and places shown are examples.
 
-**Live site:** https://extroverts-signup-wizard-three.vercel.app
+**Live site:** https://kinloop-akanksha.vercel.app
 
 ## What it does
 
