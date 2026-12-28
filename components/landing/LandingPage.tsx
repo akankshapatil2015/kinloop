@@ -1,87 +1,96 @@
-import { ArrowRight, MapPin, Sparkles, Users } from 'lucide-react';
+import { ArrowRight, CalendarCheck, MapPin, Users } from 'lucide-react';
+import Logo from '@/components/brand/Logo';
+import { site } from '@/lib/site';
+
+const plans = [
+  { title: 'Board game night', meta: 'Fri · 7:30 pm · Koregaon Park', going: 6 },
+  { title: 'Sunday run club', meta: 'Sun · 6:30 am · Baner Hill', going: 14 },
+  { title: 'Open mic & chai', meta: 'Sat · 8 pm · FC Road', going: 9 },
+];
+
+const features = [
+  ['Discover', 'Plans near you, every day.'],
+  ['Join', 'One tap to say you’re in.'],
+  ['Host', 'Start a plan in a minute.'],
+  ['Stay in the loop', 'Never miss the group chat.'],
+];
 
 export default function LandingPage({ onStart }: { onStart: () => void }) {
   return (
     <section className='page landing-page flex items-center'>
       <div className='landing-hero grid w-full items-center gap-10 rounded-[32px] p-6 sm:p-10 lg:grid-cols-[1.05fr_.95fr] lg:p-12'>
         <div className='relative z-10 max-w-2xl'>
-          <div className='mb-7 flex items-center gap-3'>
-            <div className='flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-[#ff3e8d] to-[#765cff] font-black shadow-lg shadow-pink-500/15'>
-              ✦
-            </div>
-            <div>
-              <div className='font-extrabold tracking-wide'>EXTROVERTS</div>
-              <div className='text-[10px] tracking-[.25em] text-white/40'>
-                PARTY • HANGOUT • VIBE
-              </div>
-            </div>
+          <div className='mb-7'>
+            <Logo />
           </div>
-          <div className='landing-chip mb-5 inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold text-white/65'>
-            <Sparkles size={14} className='text-pink-300' />
-            18+ community
+          <div className='landing-chip mb-5 inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold text-white/75'>
+            <Users size={14} className='text-mint-300' aria-hidden />
+            For adults 18+
           </div>
           <h1 className='text-5xl font-extrabold leading-[1.02] tracking-[-.045em] sm:text-7xl'>
             Find your people.
-            <span className='gradient-text block'>Own your vibe.</span>
+            <span className='gradient-text block'>Make the plan.</span>
           </h1>
-          <p className='mt-6 max-w-xl text-base leading-7 text-[#aaa5b8] sm:text-lg'>
-            Meet people, make plans and discover spontaneous parties, hangouts
-            and good energy around you.
+          <p className='mt-6 max-w-xl text-base leading-7 text-muted sm:text-lg'>
+            {site.name} turns “we should hang out sometime” into real plans with
+            people nearby: game nights, run clubs, gigs and dinners.
           </p>
           <button
             onClick={onStart}
             className='primary-btn mt-8 flex max-w-sm items-center justify-center gap-2'
           >
-            Get started <ArrowRight size={18} />
+            Get started <ArrowRight size={18} aria-hidden />
           </button>
-          <div className='mt-6 flex flex-wrap gap-3 text-xs text-white/40'>
+          <div className='mt-6 flex flex-wrap gap-3 text-xs text-white/70'>
             <span className='landing-chip inline-flex items-center gap-2 rounded-full px-3 py-2'>
-              <Users size={14} />
-              Meet new people
+              <MapPin size={14} aria-hidden />
+              Plans near you
             </span>
             <span className='landing-chip inline-flex items-center gap-2 rounded-full px-3 py-2'>
-              <MapPin size={14} />
-              Find nearby plans
+              <CalendarCheck size={14} aria-hidden />
+              Free to join
             </span>
           </div>
-          <p className='mt-5 text-xs text-white/30'>
-            By continuing, you agree to our Terms & Community Guidelines.
+          <p className='mt-5 text-xs leading-5 text-white/60'>
+            {site.name} is a portfolio project by{' '}
+            <a
+              href={site.author.url}
+              className='font-semibold text-white/80 underline underline-offset-2 hover:text-white'
+            >
+              {site.author.name}
+            </a>
+            . The plans and places shown are examples.
           </p>
         </div>
+
+        {/* A preview of plans in the app; decorative, so the text is the description. */}
         <div className='landing-visual relative z-10 mx-auto w-full max-w-md rounded-[30px] p-5'>
-          <div className='relative z-10 rounded-[25px] border border-white/8 bg-gradient-to-br from-pink-500/12 via-white/[.025] to-violet-500/12 p-7'>
-            <div className='text-xs font-semibold tracking-[.2em] text-white/35'>
-              YOUR NIGHT
+          <div className='relative z-10 rounded-[25px] border border-white/8 bg-gradient-to-br from-brand-500/12 via-white/[.025] to-mint-400/10 p-6'>
+            <div className='text-xs font-semibold tracking-[.2em] text-white/65 uppercase'>
+              This week near you
             </div>
-            <div className='mt-2 text-3xl font-extrabold leading-tight'>
-              Make plans.
-              <br />
-              Meet people.
-            </div>
-            <p className='mt-3 max-w-xs text-sm leading-6 text-white/40'>
-              Your next good memory could start with a simple hello.
-            </p>
-            <div className='mt-6 flex flex-wrap gap-2'>
-              {['Party', 'Hangout', 'Vibe'].map((item) => (
-                <span
-                  key={item}
-                  className='landing-chip rounded-full px-3 py-1.5 text-xs font-semibold text-white/65'
+            <ul className='mt-4 space-y-3'>
+              {plans.map((plan) => (
+                <li
+                  key={plan.title}
+                  className='flex items-center justify-between gap-3 rounded-2xl border border-white/8 bg-white/5 px-4 py-3'
                 >
-                  {item}
-                </span>
+                  <div>
+                    <div className='text-sm font-bold'>{plan.title}</div>
+                    <div className='mt-0.5 text-xs text-white/65'>{plan.meta}</div>
+                  </div>
+                  <span className='shrink-0 rounded-full bg-mint-400/15 px-2.5 py-1 text-xs font-semibold text-mint-300'>
+                    {plan.going} going
+                  </span>
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
           <div className='relative z-10 mt-3 grid grid-cols-2 gap-3'>
-            {[
-              ['Discover', 'Find your scene.'],
-              ['Connect', 'Meet your people.'],
-              ['Hang out', 'Make real plans.'],
-              ['Have fun', 'Good energy only.'],
-            ].map(([title, description]) => (
+            {features.map(([title, description]) => (
               <div key={title} className='landing-mini-card rounded-2xl p-4'>
                 <div className='text-sm font-bold'>{title}</div>
-                <div className='mt-1 text-xs leading-5 text-white/35'>
+                <div className='mt-1 text-xs leading-5 text-white/65'>
                   {description}
                 </div>
               </div>

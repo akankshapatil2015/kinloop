@@ -1,4 +1,5 @@
 import { ArrowRight, ChevronLeft } from 'lucide-react';
+import { site } from '@/lib/site';
 export default function TermsPage({
   accepted,
   setAccepted,
@@ -20,12 +21,12 @@ export default function TermsPage({
           <ChevronLeft size={17} />
           Back
         </button>
-        <div className='mb-2 text-xs font-bold uppercase tracking-[.2em] text-pink-300'>
+        <div className='mb-2 text-xs font-bold uppercase tracking-[.2em] text-brand-300'>
           Before you join
         </div>
-        <h2 className='text-3xl font-extrabold'>Good vibes start here.</h2>
-        <p className='mt-3 text-sm leading-6 text-[#aaa5b8]'>
-          A few simple community rules keep Extroverts welcoming and fun.
+        <h2 className='text-3xl font-extrabold'>A few ground rules.</h2>
+        <p className='mt-3 text-sm leading-6 text-muted'>
+          Four simple rules keep {site.name} friendly and safe for everyone.
         </p>
         <div className='mt-6 space-y-3'>
           {[
@@ -60,7 +61,7 @@ export default function TermsPage({
             type='checkbox'
             checked={accepted}
             onChange={(e) => setAccepted(e.target.checked)}
-            className='mt-1 h-4 w-4 accent-pink-500'
+            className='mt-1 h-4 w-4 accent-brand-500'
           />
           <span className='text-sm leading-6 text-white/75'>
             I agree to the Terms & Conditions and Community Guidelines.

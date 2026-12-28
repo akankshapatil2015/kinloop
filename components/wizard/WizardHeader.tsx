@@ -22,7 +22,7 @@ export default function WizardHeader({
       </div>
       <div className='h-1.5 overflow-hidden rounded-full bg-white/10'>
         <div
-          className='h-full rounded-full bg-gradient-to-r from-[#ff3e8d] to-[#765cff] transition-all duration-500'
+          className='h-full rounded-full bg-gradient-to-r from-brand-500 to-sun-400 transition-all duration-500'
           style={{ width: `${step * 25}%` }}
         />
       </div>

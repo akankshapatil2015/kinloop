@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Poppins } from 'next/font/google';
+import { site } from '@/lib/site';
 import './globals.css';
 
 const poppins = Poppins({
@@ -9,8 +10,8 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
-  title: 'Extroverts — Party • Hangout • Vibe',
-  description: 'Meet people, make plans and find your vibe with Extroverts.',
+  title: `${site.name} — ${site.tagline}`,
+  description: site.description,
 };
 
 export default function RootLayout({

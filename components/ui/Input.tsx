@@ -31,11 +31,11 @@ export default function Input({
         {...props}
       />
       {error ? (
-        <p id={`${id}-error`} role='alert' className='text-sm text-[#ff6a7d]'>
+        <p id={`${id}-error`} role='alert' className='text-sm text-danger'>
           {error}
         </p>
       ) : hint ? (
-        <p className='text-xs text-[#8e899d]'>{hint}</p>
+        <p className='text-xs text-muted'>{hint}</p>
       ) : null}
     </div>
   );
