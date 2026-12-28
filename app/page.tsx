@@ -1,4 +1,5 @@
-import SignupExperience from '@/components/SignupExperience';
+import LandingPage from '@/components/landing/LandingPage';
+
 export default function Home() {
-  return <SignupExperience />;
+  return <LandingPage />;
 }
