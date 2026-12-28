@@ -51,6 +51,16 @@ button:disabled {
   cursor: not-allowed;
   opacity: 0.55;
 }
+/* A clear ring for keyboard users; mouse clicks don't show it. */
+:focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: 3px;
+}
+.input-base:focus-visible,
+.otp-input:focus-visible {
+  outline: none; /* these show their own border and glow */
+}
+
 ::selection {
   background: rgba(255, 107, 74, 0.35);
 }
@@ -206,7 +216,11 @@ textarea.input-base {
   resize: vertical;
 }
 .input-base::placeholder {
-  color: #8a838e;
+  color: #9d96a1;
+}
+/* Dark calendar popup and icon for the date of birth field. */
+input[type='date'] {
+  color-scheme: dark;
 }
 .input-base:focus {
   border-color: rgba(255, 107, 74, 0.8);
@@ -274,5 +288,21 @@ textarea.input-base {
   .otp-input {
     width: 42px;
     height: 52px;
+  }
+}
+
+/* Respect the system setting to reduce motion. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .primary-btn:hover:not(:disabled),
+  .landing-mini-card:hover {
+    transform: none;
   }
 }

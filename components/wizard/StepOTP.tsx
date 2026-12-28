@@ -1,162 +1,218 @@
+'use client';
+
 import { ArrowRight, RotateCcw } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent } from 'react';
 import Spinner from '@/components/ui/Spinner';
+import StepHeading from '@/components/ui/StepHeading';
+import type { RequestResult } from './SignupWizard';
+
+const LENGTH = 6;
+const RESEND_AFTER_SECONDS = 30;
+const empty = () => Array<string>(LENGTH).fill('');
+
 export default function StepOTP({
   email,
   onVerify,
   onResend,
-  onBack,
 }: {
   email: string;
-  onVerify: (otp: string) => Promise<void>;
-  onResend: () => Promise<void>;
-  onBack: () => void;
+  onVerify: (code: string) => Promise<RequestResult>;
+  onResend: () => Promise<RequestResult>;
 }) {
-  const [digits, setDigits] = useState<string[]>(Array(6).fill(''));
-  const [loading, setLoading] = useState(false);
+  const [digits, setDigits] = useState(empty);
+  const [verifying, setVerifying] = useState(false);
   const [resending, setResending] = useState(false);
-  const [error, setError] = useState('');
-  const [countdown, setCountdown] = useState(30);
-  const refs = useRef<Array<HTMLInputElement | null>>([]);
+  const [error, setError] = useState<string | null>(null);
+  const [countdown, setCountdown] = useState(RESEND_AFTER_SECONDS);
+  const boxes = useRef<Array<HTMLInputElement | null>>([]);
+  // A ref, not state: typing the last digit and clicking Verify can happen in
+  // the same tick, before a state update would be visible.
+  const inFlight = useRef(false);
+
+  // Start in the first box: people expect to type the code straight away.
   useEffect(() => {
-    refs.current[0]?.focus();
+    boxes.current[0]?.focus();
   }, []);
+
   useEffect(() => {
     if (countdown <= 0) return;
-    const t = window.setInterval(() => setCountdown((v) => v - 1), 1000);
-    return () => window.clearInterval(t);
+    const timer = window.setTimeout(() => setCountdown((value) => value - 1), 1000);
+    return () => window.clearTimeout(timer);
   }, [countdown]);
-  const verify = async (next = digits) => {
-    const otp = next.join('');
-    if (otp.length !== 6) {
-      setError('Enter the 6-digit verification code.');
+
+  const focusBox = (index: number) => boxes.current[Math.max(0, Math.min(LENGTH - 1, index))]?.focus();
+
+  const verify = async (code: string) => {
+    if (inFlight.current) return;
+    if (code.length !== LENGTH) {
+      setError(`Enter all ${LENGTH} digits of the code.`);
+      focusBox(code.length);
       return;
     }
-    setLoading(true);
-    setError('');
-    try {
-      await onVerify(otp);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Verification failed.');
-    } finally {
-      setLoading(false);
+    inFlight.current = true;
+    setVerifying(true);
+    setError(null);
+    const failure = await onVerify(code);
+    inFlight.current = false;
+    setVerifying(false);
+    if (failure) {
+      // Start again from the first box rather than editing a wrong code digit by digit.
+      setError(failure);
+      setDigits(empty());
+      focusBox(0);
     }
   };
-  const setDigit = (i: number, v: string) => {
-    const clean = v.replace(/\D/g, '').slice(-1),
-      next = [...digits];
-    next[i] = clean;
+
+  /** Puts digits into the boxes starting at `from`; used for typing, pasting and autofill. */
+  const fill = (from: number, text: string) => {
+    const incoming = text.replace(/\D/g, '').slice(0, LENGTH - from).split('');
+    if (incoming.length === 0) return;
+    const next = [...digits];
+    incoming.forEach((digit, offset) => (next[from + offset] = digit));
     setDigits(next);
-    setError('');
-    if (clean && i < 5) refs.current[i + 1]?.focus();
-    if (clean && i === 5) void verify(next);
+    setError(null);
+    const code = next.join('');
+    if (code.length === LENGTH && !next.includes('')) void verify(code);
+    else focusBox(from + incoming.length);
   };
-  const paste = (e: React.ClipboardEvent<HTMLInputElement>) => {
-    e.preventDefault();
-    const p = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 6);
-    if (!p) return;
-    const next = Array(6).fill('');
-    p.split('').forEach((c, i) => (next[i] = c));
-    setDigits(next);
-    refs.current[Math.min(p.length, 6) - 1]?.focus();
-    if (p.length === 6) void verify(next);
+
+  const onKeyDown = (index: number, event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === 'Backspace' && !digits[index] && index > 0) {
+      event.preventDefault();
+      const next = [...digits];
+      next[index - 1] = '';
+      setDigits(next);
+      focusBox(index - 1);
+    } else if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      focusBox(index - 1);
+    } else if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      focusBox(index + 1);
+    }
   };
+
+  const onPaste = (index: number, event: ClipboardEvent<HTMLInputElement>) => {
+    event.preventDefault();
+    fill(index, event.clipboardData.getData('text'));
+  };
+
   const resend = async () => {
     setResending(true);
-    setError('');
-    try {
-      await onResend();
-      setCountdown(30);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Unable to resend code.');
-    } finally {
-      setResending(false);
+    setError(null);
+    const failure = await onResend();
+    setResending(false);
+    if (failure) setError(failure);
+    else {
+      setDigits(empty());
+      setCountdown(RESEND_AFTER_SECONDS);
+      focusBox(0);
     }
   };
+
   return (
-    <div className='step-enter space-y-7'>
+    <form
+      noValidate
+      className='step-enter space-y-7'
+      onSubmit={(event) => {
+        event.preventDefault();
+        void verify(digits.join(''));
+      }}
+    >
+      <StepHeading eyebrow='Almost there' title='Check your email.' autoFocus={false} descriptionId='otp-sent'>
+        We sent a {LENGTH}-digit code to <strong className='font-semibold text-white'>{email}</strong>.
+      </StepHeading>
+
       <div>
-        <div className='mb-3 text-xs font-bold uppercase tracking-[.2em] text-brand-300'>
-          Almost there
-        </div>
-        <h2 className='text-3xl font-extrabold sm:text-4xl'>
-          Verify your email.
-        </h2>
-        <p className='mt-3 text-sm leading-6 text-muted'>
-          We sent a 6-digit code to{' '}
-          <strong className='text-white'>{email}</strong>.
+        <p id='otp-label' className='mb-3 text-sm font-semibold text-white/90'>
+          Verification code
         </p>
-      </div>
-      <div className='flex justify-between gap-2'>
-        {digits.map((d, i) => (
-          <input
-            key={i}
-            ref={(el) => {
-              refs.current[i] = el;
-            }}
-            className='otp-input'
-            value={d}
-            maxLength={1}
-            inputMode='numeric'
-            aria-label={`OTP digit ${i + 1}`}
-            onChange={(e) => setDigit(i, e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Backspace' && !digits[i] && i > 0)
-                refs.current[i - 1]?.focus();
-            }}
-            onPaste={paste}
-          />
-        ))}
-      </div>
-      {error && (
         <div
-          role='alert'
-          className='rounded-2xl border border-red-400/20 bg-red-400/8 px-4 py-3 text-center text-sm text-red-200'
+          role='group'
+          aria-labelledby='otp-label'
+          aria-describedby={error ? 'otp-sent otp-error' : 'otp-sent'}
+          className='flex justify-between gap-2'
         >
-          ⚠ {error}
+          {digits.map((digit, index) => (
+            <input
+              key={index}
+              ref={(element) => {
+                boxes.current[index] = element;
+              }}
+              className={`otp-input ${error ? 'input-error' : ''}`}
+              value={digit}
+              // Phones offer the code from the SMS or email on the first box.
+              autoComplete={index === 0 ? 'one-time-code' : 'off'}
+              inputMode='numeric'
+              pattern='[0-9]*'
+              aria-label={`Digit ${index + 1} of ${LENGTH}`}
+              aria-invalid={error ? true : undefined}
+              readOnly={verifying}
+              onChange={(event) => {
+                const value = event.target.value;
+                if (value === '') {
+                  const next = [...digits];
+                  next[index] = '';
+                  setDigits(next);
+                } else {
+                  // Autofill can drop the whole code into one box; spread it out.
+                  fill(index, value.length > 1 && digit ? value.replace(digit, '') : value);
+                }
+              }}
+              onKeyDown={(event) => onKeyDown(index, event)}
+              onPaste={(event) => onPaste(index, event)}
+              onFocus={(event) => event.target.select()}
+            />
+          ))}
         </div>
-      )}
-      <button
-        type='button'
-        onClick={() => verify()}
-        disabled={loading}
-        className='primary-btn flex items-center justify-center gap-2'
-      >
-        {loading ? (
+        <div role='alert'>
+          {error && (
+            <p id='otp-error' className='mt-3 text-sm text-danger'>
+              {error}
+            </p>
+          )}
+        </div>
+      </div>
+
+      <button type='submit' disabled={verifying} className='primary-btn flex items-center justify-center gap-2'>
+        {verifying ? (
           <>
             <Spinner />
-            Verifying...
+            Checking code…
           </>
         ) : (
           <>
-            Verify <ArrowRight size={18} />
+            Verify <ArrowRight size={18} aria-hidden />
           </>
         )}
       </button>
-      <div className='text-center'>
+
+      <div className='text-center text-sm'>
         {countdown > 0 ? (
-          <p className='text-sm text-muted'>Resend code in {countdown}s</p>
+          <p className='text-white/75'>
+            Didn’t get it? You can resend in <span className='tabular-nums'>{countdown}</span>s
+          </p>
         ) : (
           <button
             type='button'
             onClick={resend}
             disabled={resending}
-            className='inline-flex items-center gap-2 text-sm font-semibold text-brand-300'
+            className='inline-flex items-center gap-2 rounded-lg font-semibold text-brand-300 hover:text-brand-200'
           >
             {resending ? (
               <>
                 <Spinner />
-                Sending...
+                Sending…
               </>
             ) : (
               <>
-                <RotateCcw size={15} />
+                <RotateCcw size={15} aria-hidden />
                 Resend code
               </>
             )}
           </button>
         )}
       </div>
-    </div>
+    </form>
   );
 }

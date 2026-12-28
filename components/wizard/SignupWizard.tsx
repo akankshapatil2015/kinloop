@@ -4,7 +4,6 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 
 import { requestOtp, submitProfile, verifyOtp } from '@/lib/mockApi';
-
 import type { SignupData } from '@/types/signup';
 import { emptySignupData } from '@/types/signup';
 
@@ -15,116 +14,67 @@ import StepPersonal from './StepPersonal';
 import StepAdditional from './StepAdditional';
 import SuccessScreen from './SuccessScreen';
 
+/** An error message to show the user, or null when the request succeeded. */
+export type RequestResult = string | null;
+
+async function attempt(request: () => Promise<unknown>, fallback: string): Promise<RequestResult> {
+  try {
+    await request();
+    return null;
+  } catch (error) {
+    return error instanceof Error ? error.message : fallback;
+  }
+}
+
 export default function SignupWizard({ onExit }: { onExit: () => void }) {
   const [step, setStep] = useState(1);
   const [data, setData] = useState<SignupData>(emptySignupData);
 
-  // STEP 1 → Send OTP
-  const sendOtp = async (email: string) => {
-    try {
-      await requestOtp(email);
-
-      setData((current) => ({
-        ...current,
-        email,
-      }));
-
+  const sendCode = async (email: string) => {
+    const error = await attempt(() => requestOtp(email), 'We couldn’t send your code. Please try again.');
+    if (!error) {
+      setData((current) => ({ ...current, email }));
       setStep(2);
-
-      toast.success('Verification code sent.');
-    } catch (error) {
-      toast.error(
-        error instanceof Error
-          ? error.message
-          : 'Unable to send verification code.',
-      );
-
-      throw error;
+      toast.success(`Code sent to ${email}`);
     }
+    return error;
   };
 
-  // STEP 2 → Verify OTP
-  const verify = async (otp: string) => {
-    try {
-      await verifyOtp(otp);
-
+  const verifyCode = async (code: string) => {
+    const error = await attempt(() => verifyOtp(code), 'We couldn’t check that code. Please try again.');
+    if (!error) {
       setStep(3);
-
-      toast.success('Email verified.');
-    } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : 'Invalid verification code.',
-      );
-
-      throw error;
+      toast.success('Email verified');
     }
+    return error;
   };
 
-  // STEP 2 → Resend OTP
-  const resend = async () => {
-    try {
-      await requestOtp(data.email);
-
-      toast.success('A new verification code was sent.');
-    } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : 'Unable to resend code.',
-      );
-
-      throw error;
-    }
+  const resendCode = async () => {
+    const error = await attempt(() => requestOtp(data.email), 'We couldn’t resend the code. Please try again.');
+    if (!error) toast.success('A new code is on its way');
+    return error;
   };
 
-  // STEP 3 → Personal details
-  const personal = (
-    values: Pick<SignupData, 'name' | 'age' | 'phone' | 'pronouns' | 'bio'>,
-  ) => {
-    setData((current) => ({
-      ...current,
-      ...values,
-      // Make sure optional bio is always stored as a string
-      bio: values.bio ?? '',
-    }));
-
+  const savePersonal = (values: Pick<SignupData, 'name' | 'dateOfBirth' | 'phone' | 'pronouns' | 'bio'>) => {
+    setData((current) => ({ ...current, ...values }));
     setStep(4);
   };
 
-  // STEP 4 → State + City + Submit
-  const additional = async (values: Pick<SignupData, 'state' | 'city'>) => {
-    const nextData: SignupData = {
-      ...data,
-      ...values,
-    };
-
-    try {
-      await submitProfile(nextData);
-
-      setData(nextData);
+  const createProfile = async (values: Pick<SignupData, 'state' | 'city'>) => {
+    const next = { ...data, ...values };
+    const error = await attempt(() => submitProfile(next), 'We couldn’t create your profile. Please try again.');
+    if (!error) {
+      setData(next);
       setStep(5);
-
-      toast.success('Profile created successfully!');
-    } catch (error) {
-      toast.error(
-        error instanceof Error
-          ? error.message
-          : 'Unable to create your profile.',
-      );
-
-      throw error;
     }
+    return error;
   };
 
-  // Back navigation
   const back = () => {
-    if (step === 1) {
-      onExit();
-      return;
-    }
-
-    setStep((currentStep) => Math.max(1, currentStep - 1));
+    if (step === 1) onExit();
+    else setStep((current) => current - 1);
   };
 
-  // Restart signup
   const restart = () => {
     setData(emptySignupData);
     setStep(1);
@@ -133,29 +83,12 @@ export default function SignupWizard({ onExit }: { onExit: () => void }) {
   return (
     <section className='page flex items-center justify-center'>
       <div className='glass w-full max-w-xl rounded-[28px] p-6 sm:p-9'>
-        {/* Wizard header */}
         {step <= 4 && <WizardHeader step={step} onBack={back} />}
 
-        {/* STEP 1 — EMAIL */}
-        {step === 1 && <StepEmail data={data} onContinue={sendOtp} />}
-
-        {/* STEP 2 — OTP */}
-        {step === 2 && (
-          <StepOTP
-            email={data.email}
-            onVerify={verify}
-            onResend={resend}
-            onBack={back}
-          />
-        )}
-
-        {/* STEP 3 — PERSONAL DETAILS */}
-        {step === 3 && <StepPersonal data={data} onContinue={personal} />}
-
-        {/* STEP 4 — LOCATION */}
-        {step === 4 && <StepAdditional data={data} onSubmit={additional} />}
-
-        {/* STEP 5 — SUCCESS */}
+        {step === 1 && <StepEmail data={data} onContinue={sendCode} />}
+        {step === 2 && <StepOTP email={data.email} onVerify={verifyCode} onResend={resendCode} />}
+        {step === 3 && <StepPersonal data={data} onContinue={savePersonal} />}
+        {step === 4 && <StepAdditional data={data} onSubmit={createProfile} />}
         {step === 5 && <SuccessScreen name={data.name} onRestart={restart} />}
       </div>
     </section>

@@ -1,179 +1,105 @@
 'use client';
 
 import { ArrowRight } from 'lucide-react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
-import { personalSchema } from '@/lib/validation';
+import {
+  BIO_MAX_LENGTH,
+  latestAllowedDateOfBirth,
+  personalSchema,
+  type PersonalInput,
+  type PersonalValues,
+} from '@/lib/validation';
 import type { SignupData } from '@/types/signup';
+import { Input, Select, TextArea } from '@/components/ui/Field';
+import StepHeading from '@/components/ui/StepHeading';
 
-import Input from '@/components/ui/Input';
-import Select from '@/components/ui/Select';
-import Spinner from '@/components/ui/Spinner';
+const PRONOUNS = [
+  ['she/her', 'She / her'],
+  ['he/him', 'He / him'],
+  ['they/them', 'They / them'],
+  ['other', 'Other'],
+  ['prefer-not-to-say', 'Prefer not to say'],
+] as const;
 
-type PersonalForm = {
-  name: string;
-  age: string;
-  phone: string;
-  pronouns: string;
-  bio?: string;
-};
-
-type Props = {
+export default function StepPersonal({
+  data,
+  onContinue,
+}: {
   data: SignupData;
-
-  onContinue: (
-    value: Pick<SignupData, 'name' | 'age' | 'phone' | 'pronouns' | 'bio'>,
-  ) => void | Promise<void>;
-};
-
-export default function StepPersonal({ data, onContinue }: Props) {
+  onContinue: (values: PersonalValues) => void;
+}) {
   const {
     register,
     handleSubmit,
-    formState: { errors, isValid, isSubmitting },
-  } = useForm<PersonalForm>({
+    control,
+    formState: { errors },
+  } = useForm<PersonalInput, unknown, PersonalValues>({
     resolver: zodResolver(personalSchema),
-    mode: 'onChange',
-
+    mode: 'onTouched',
     defaultValues: {
       name: data.name,
-      age: data.age,
+      dateOfBirth: data.dateOfBirth,
       phone: data.phone,
       pronouns: data.pronouns,
       bio: data.bio,
     },
   });
-
-  const submitForm = (values: PersonalForm) => {
-    onContinue({
-      name: values.name,
-      age: values.age,
-      phone: values.phone,
-      pronouns: values.pronouns,
-
-      // SignupData expects bio to always be a string.
-      // The form allows it to be optional.
-      bio: values.bio ?? '',
-    });
-  };
+  const bioLength = useWatch({ control, name: 'bio' })?.length ?? 0;
 
   return (
-    <form onSubmit={handleSubmit(submitForm)} className='step-enter space-y-6'>
-      {/* Header */}
-      <div>
-        <div className='mb-3 text-xs font-bold uppercase tracking-[.2em] text-brand-300'>
-          Tell us about you
-        </div>
+    <form noValidate onSubmit={handleSubmit(onContinue)} className='step-enter space-y-6'>
+      <StepHeading eyebrow='Tell us about you' title='Let’s get to know you.'>
+        A few details so people know who they’re meeting.
+      </StepHeading>
 
-        <h2 className='text-3xl font-extrabold sm:text-4xl'>
-          Let&apos;s get to know you
-        </h2>
+      <Input label='Name' autoComplete='name' error={errors.name?.message} {...register('name')} />
 
-        <p className='mt-3 text-sm leading-6 text-muted'>
-          Add a few details so people can get to know the real you.
-        </p>
-      </div>
-
-      {/* Name */}
-      <Input
-        label='Name'
-        placeholder='Your name'
-        error={errors.name?.message}
-        {...register('name')}
-      />
-
-      {/* Age + Phone */}
       <div className='grid grid-cols-1 gap-5 sm:grid-cols-2'>
         <Input
-          label='Age'
-          type='number'
-          inputMode='numeric'
-          placeholder='18'
-          error={errors.age?.message}
-          {...register('age')}
+          label='Date of birth'
+          type='date'
+          autoComplete='bday'
+          max={latestAllowedDateOfBirth()}
+          hint='You need to be 18 or older.'
+          error={errors.dateOfBirth?.message}
+          {...register('dateOfBirth')}
         />
-
         <Input
-          label='Phone number'
+          label='Mobile number'
           type='tel'
-          inputMode='numeric'
-          placeholder='10 digit number'
+          inputMode='tel'
+          autoComplete='tel-national'
+          placeholder='98765 43210'
+          hint='10 digits; +91 is optional.'
           error={errors.phone?.message}
           {...register('phone')}
         />
       </div>
 
-      {/* Pronouns */}
-      <Select
-        label='Pronouns'
-        id='pronouns'
-        error={errors.pronouns?.message}
-        {...register('pronouns')}
-      >
-        <option value=''>Select pronouns</option>
-
-        <option value='she/her'>She / Her</option>
-
-        <option value='he/him'>He / Him</option>
-
-        <option value='they/them'>They / Them</option>
-
-        <option value='other'>Other</option>
-
-        <option value='prefer-not-to-say'>Prefer not to say</option>
+      <Select label='Pronouns' error={errors.pronouns?.message} {...register('pronouns')}>
+        <option value=''>Choose…</option>
+        {PRONOUNS.map(([value, label]) => (
+          <option key={value} value={value}>
+            {label}
+          </option>
+        ))}
       </Select>
 
-      {/* Bio */}
-      <div>
-        <label
-          htmlFor='bio'
-          className='mb-2 block text-sm font-semibold text-white/90'
-        >
-          Bio <span className='text-white/30'>(optional)</span>
-        </label>
+      <TextArea
+        label='Bio'
+        optional
+        rows={4}
+        maxLength={BIO_MAX_LENGTH}
+        placeholder='Weekend hiker, board-game fan, always up for chai…'
+        hint={`${bioLength} of ${BIO_MAX_LENGTH} characters`}
+        error={errors.bio?.message}
+        {...register('bio')}
+      />
 
-        <textarea
-          id='bio'
-          rows={4}
-          maxLength={200}
-          placeholder='Tell us something about yourself...'
-          className={`input-base resize-none ${
-            errors.bio ? 'input-error' : ''
-          }`}
-          {...register('bio')}
-        />
-
-        <div className='mt-2 flex justify-between'>
-          <div>
-            {errors.bio && (
-              <p role='alert' className='text-sm text-danger'>
-                {errors.bio.message}
-              </p>
-            )}
-          </div>
-
-          <span className='text-xs text-white/35'>200 characters max</span>
-        </div>
-      </div>
-
-      {/* Continue */}
-      <button
-        type='submit'
-        disabled={!isValid || isSubmitting}
-        className='primary-btn flex items-center justify-center gap-2'
-      >
-        {isSubmitting ? (
-          <>
-            <Spinner />
-            Saving...
-          </>
-        ) : (
-          <>
-            Continue
-            <ArrowRight size={18} />
-          </>
-        )}
+      <button type='submit' className='primary-btn flex items-center justify-center gap-2'>
+        Continue <ArrowRight size={18} aria-hidden />
       </button>
     </form>
   );
