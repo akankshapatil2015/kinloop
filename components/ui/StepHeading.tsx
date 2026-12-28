@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
+import { useFocusOnArrival } from '@/lib/use-focus-on-arrival';
 
 /**
- * The heading of a screen in the flow. Focus moves to it when the screen
- * appears, so keyboard and screen-reader users land at the top of the new
+ * The heading of a screen in the flow. Focus moves to it when you arrive at
+ * the screen, so keyboard and screen-reader users land at the top of the new
  * step instead of on <body>, and hear its title.
  */
 export default function StepHeading({
@@ -22,9 +23,7 @@ export default function StepHeading({
   descriptionId?: string;
 }) {
   const ref = useRef<HTMLHeadingElement>(null);
-  useEffect(() => {
-    if (autoFocus) ref.current?.focus();
-  }, [autoFocus]);
+  useFocusOnArrival(ref, autoFocus);
 
   return (
     <div>

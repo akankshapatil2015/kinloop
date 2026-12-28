@@ -1,9 +1,12 @@
 'use client';
 
 import { ArrowRight, CalendarCheck, MapPin, Users } from 'lucide-react';
-import { useEffect, useRef } from 'react';
+import Link from 'next/link';
+import { useRef } from 'react';
 import Logo from '@/components/brand/Logo';
+import { stepPath } from '@/lib/signup-flow';
 import { site } from '@/lib/site';
+import { useFocusOnArrival } from '@/lib/use-focus-on-arrival';
 
 const plans = [
   { title: 'Board game night', meta: 'Fri · 7:30 pm · Koregaon Park', going: 6 },
@@ -18,18 +21,9 @@ const features = [
   ['Stay in the loop', 'Never miss the group chat.'],
 ];
 
-export default function LandingPage({
-  onStart,
-  focusHeading = false,
-}: {
-  onStart: () => void;
-  /** True when returning from another screen, so keyboard users land on the heading. */
-  focusHeading?: boolean;
-}) {
+export default function LandingPage() {
   const heading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => {
-    if (focusHeading) heading.current?.focus();
-  }, [focusHeading]);
+  useFocusOnArrival(heading);
 
   return (
     <section className='page landing-page flex items-center'>
@@ -50,13 +44,12 @@ export default function LandingPage({
             {site.name} turns “we should hang out sometime” into real plans with
             people nearby: game nights, run clubs, gigs and dinners.
           </p>
-          <button
-            type='button'
-            onClick={onStart}
+          <Link
+            href={stepPath('rules')}
             className='primary-btn mt-8 flex max-w-sm items-center justify-center gap-2'
           >
             Get started <ArrowRight size={18} aria-hidden />
-          </button>
+          </Link>
           <div className='mt-6 flex flex-wrap gap-3 text-xs text-white/70'>
             <span className='landing-chip inline-flex items-center gap-2 rounded-full px-3 py-2'>
               <MapPin size={14} aria-hidden />

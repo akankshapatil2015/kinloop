@@ -7,7 +7,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { additionalSchema } from '@/lib/validation';
 import { locations } from '@/data/locations';
 import type { SignupData } from '@/types/signup';
-import type { RequestResult } from './SignupWizard';
+import type { RequestResult } from '@/lib/request';
 import { Select } from '@/components/ui/Field';
 import FormAlert from '@/components/ui/FormAlert';
 import Spinner from '@/components/ui/Spinner';

@@ -4,7 +4,7 @@ import { ArrowRight, RotateCcw } from 'lucide-react';
 import { useEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent } from 'react';
 import Spinner from '@/components/ui/Spinner';
 import StepHeading from '@/components/ui/StepHeading';
-import type { RequestResult } from './SignupWizard';
+import type { RequestResult } from '@/lib/request';
 
 const LENGTH = 6;
 const RESEND_AFTER_SECONDS = 30;
